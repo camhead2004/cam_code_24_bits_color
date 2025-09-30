@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.24)
+project(cam_code_24_bit_color)
+set(SOURCE_FILE main_file.cpp constant_rgb_value.cpp)
+add_definitions(-DUNICODE -D_UNICODE)
+add_executable(${PROJECT_NAME} ${SOURCE_FILE})
+set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES)
