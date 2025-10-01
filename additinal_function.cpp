@@ -1,0 +1,54 @@
+# include <iostream>
+# include <unordered_map> 
+# include <windows.h>
+# include <windowsx.h>
+# include <tchar.h>
+
+# include "constant_rgb_value.hpp"
+
+void subclassed_array_of_windows_to_proc_window(const HWND* const windows_handle_ptr , LPCWSTR prop_id  , LONG_PTR windows_proc) {
+   WNDPROC old_windows_proc { (WNDPROC)SetWindowLongPtr(*windows_handle_ptr , GWLP_WNDPROC , windows_proc) };
+   SetProp(*windows_handle_ptr , prop_id , (HANDLE)windows_proc);
+}
+
+
+void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr) {
+   PAINTSTRUCT paint_info {}; 
+   HDC statics_device_context_handle { BeginPaint(*static_handle_ptr , &paint_info) };
+   HBRUSH static_window_backgrounds_brush { CreateSolidBrush(*statics_background_color) };
+   HBRUSH static_window_rects_brush { CreateSolidBrush(constant_rgb_values::dodger_blue) };
+   FillRect(statics_device_context_handle , &paint_info.rcPaint , static_window_backgrounds_brush);
+   DrawEdge(statics_device_context_handle , &paint_info.rcPaint , EDGE_RAISED , BF_RECT);
+   FrameRect(statics_device_context_handle , &paint_info.rcPaint , static_window_rects_brush);
+
+   if (windoes_text) {
+       HFONT static_windwos_font_style { CreateFont(20 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+       SelectObject(statics_device_context_handle , static_windwos_font_style);
+       SetBkMode(statics_device_context_handle , TRANSPARENT);
+       SetTextColor(statics_device_context_handle , *statics_text_color);
+       DrawText(statics_device_context_handle , windoes_text->c_str() , -1 , &paint_info.rcPaint , DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+       DeleteObject(static_windwos_font_style);
+   }
+
+   DeleteObject(static_window_backgrounds_brush);
+   DeleteObject(static_window_rects_brush);
+   EndPaint(*static_handle_ptr , &paint_info);
+}
+
+
+std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id) {
+    static std::wstring outputs_text {};
+
+    std::unordered_map<int , std::wstring> ctrl_to_text_map {
+        { 0 , TEXT("RGB") } , { 1 , TEXT("Binary") } , { 2 , TEXT("Hexadcimal") } , 
+        { 3 , TEXT("Red") } , { 4 , TEXT("Green") } , { 5 , TEXT("Blue") }
+    };
+
+    auto text_iterator { ctrl_to_text_map.find(input_ctrls_id) };
+
+    if (text_iterator != ctrl_to_text_map.end()) {
+        return &text_iterator->second;
+    }
+    
+    return nullptr;
+}
