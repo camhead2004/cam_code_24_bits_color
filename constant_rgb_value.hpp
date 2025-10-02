@@ -5,6 +5,7 @@
 namespace constant_rgb_values {
    extern const COLORREF black_40;
    extern const COLORREF dodger_blue;
+   extern const COLORREF light_sky_blue;
    extern const COLORREF red;
    extern const COLORREF green;
    extern const COLORREF blue;

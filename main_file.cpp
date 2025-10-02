@@ -5,6 +5,7 @@
 */
 
 # include <iostream>
+# include <string>
 # include <array>
 # include <windows.h>
 # include <windowsx.h>
@@ -20,170 +21,240 @@
 
 LRESULT CALLBACK const_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
     WNDPROC old_static_proc { (WNDPROC)GetProp(windows_handle , _T("static_prop")) };
-
+    
     switch (msg_type) {
-     
-    case WM_PAINT : {
-        auto windows_text_ptr { output_windows_text_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) };
-
+        
+        case WM_PAINT : {
+            auto windows_text_ptr { output_windows_text_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) };
+            
         paint_the_static_windows(&windows_handle , output_windows_backctround_color_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) , windows_text_ptr 
         , (( GetDlgCtrlID(windows_handle) > 2) ? &constant_rgb_values::black_40: &constant_rgb_values::dodger_blue));
-
+        
         windows_text_ptr->clear();
         break;
     }
-
+    
     default: {
         break;
     }
+    
+}
 
-    }
-
-    return CallWindowProc(old_static_proc , windows_handle , msg_type , word_parameter , long_parameter);
+return CallWindowProc(old_static_proc , windows_handle , msg_type , word_parameter , long_parameter);
 }
 
 // }
 
-// Defince the base window handle proc {
 
+
+// Defince the base window handle proc {
+    
 LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WPARAM word_parameter , LPARAM long_parameter) {
     static std::array<HWND , 3> array_of_static_class_titles {};
     static std::array<HWND , 3> array_of_trackbars_static_class_rgb_titel_windows {};
     static std::array<HWND , 3> array_of_trackbar_windows {};
-
+    static std::array<HWND , 3> array_of_trackbars_edits_windows {};
+    
     switch (event_type) {
-
-    case WM_CREATE : {
-        LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
-        main_windows_style |= WS_SYSMENU | WS_CAPTION;
-        SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
         
-        // Defince the RGB , Binary and Hex static class windows handle {
+        case WM_CREATE : {
+            LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
+            main_windows_style |= WS_SYSMENU | WS_CAPTION;
+            SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
             
-        windows_info static_class_title_windows {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 0 , 230 , 25 , 10 , 730 , 27 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-        init_the_array_of_windows(&array_of_static_class_titles , static_class_title_windows);
-        subclassed_array_of_windows_to_the_proc(&array_of_static_class_titles , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
-        
-        // }
-        
-        
-        // Defince trackbars Red Green Blue static class windows {
+            // Defince the RGB , Binary and Hex static class windows handle {
+                
+            windows_info static_class_title_windows {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 0 , 230 , 25 , 10 , 730 , 27 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+            init_the_array_of_windows(&array_of_static_class_titles , static_class_title_windows);
+            subclassed_array_of_windows_to_the_proc(&array_of_static_class_titles , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
             
-        static_class_title_windows.first_windows_windows_ctrl_id = 3;
-        static_class_title_windows.windwos_distance_by_x = 0;
-        static_class_title_windows.windwos_distance_by_y = 55;
-        static_class_title_windows.windows_top_y_position = 60;
-        static_class_title_windows.windows_width = 100;
-        static_class_title_windows.windows_height = 45;
-        init_the_array_of_windows(&array_of_trackbars_static_class_rgb_titel_windows , static_class_title_windows);
-        subclassed_array_of_windows_to_the_proc(&array_of_trackbars_static_class_rgb_titel_windows, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
-        
-        // }
-        
-        
-        // # Define the rgb trackbars  
-
-        windows_info rgb_trackbars {_T("msctls_trackbar32") ,  WS_CHILD | WS_VISIBLE | WS_BORDER | TBS_HORZ | TBS_BOTH | TBS_AUTOTICKS | TBS_TOOLTIPS | TBS_ENABLESELRANGE, 0 , 55 , 130 , 60 , 530 , 45 , &main_window_handle , 0 , 
-            ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+            // }
             
-        init_the_array_of_windows(&array_of_trackbar_windows , rgb_trackbars );
+            
+            // Defince trackbars Red Green Blue static class windows {
+                
+            static_class_title_windows.first_windows_windows_ctrl_id = 3;
+            static_class_title_windows.windwos_distance_by_x = 0;
+            static_class_title_windows.windwos_distance_by_y = 55;
+            static_class_title_windows.windows_top_y_position = 60;
+            static_class_title_windows.windows_width = 100;
+            static_class_title_windows.windows_height = 45;
+            init_the_array_of_windows(&array_of_trackbars_static_class_rgb_titel_windows , static_class_title_windows);
+            subclassed_array_of_windows_to_the_proc(&array_of_trackbars_static_class_rgb_titel_windows, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
         
-        for(int trackbar_handle_index { 0 }; trackbar_handle_index < 3; ++ trackbar_handle_index) {
-            SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETRANGE , TRUE , MAKEWPARAM(0 , 255));
-            SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETTICFREQ , 51 , TRUE);
-        }
-
-        // #
-
-        break;
-    }
-
-    // # Change the thums rects background color {
-
-    case WM_NOTIFY : {
-        LPNMHDR commen_ctrl_massage_struct { (LPNMHDR)long_parameter };
+            // }
         
-        if (commen_ctrl_massage_struct->code == NM_CUSTOMDRAW) {
-            LPNMCUSTOMDRAW commen_ctrl_draw_struct { (LPNMCUSTOMDRAW)long_parameter };
-          
-            switch (commen_ctrl_draw_struct->dwDrawStage) {
+        
+            // # Define the rgb trackbars  
+            
+            windows_info rgb_trackbars {_T("msctls_trackbar32") ,  WS_CHILD | WS_VISIBLE | WS_BORDER | TBS_HORZ | TBS_BOTH | TBS_AUTOTICKS | TBS_ENABLESELRANGE, 0 , 55 , 130 , 60 , 550 , 45 , &main_window_handle , 0 , 
+                ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                
+            init_the_array_of_windows(&array_of_trackbar_windows , rgb_trackbars );
+            
+            for(int trackbar_handle_index { 0 }; trackbar_handle_index < 3; ++ trackbar_handle_index) {
+                SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETRANGE , TRUE , MAKEWPARAM(0 , 255));
+                SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETTICFREQ , 51 , TRUE);
+            }
 
-                case CDDS_PREPAINT : {
-                    return CDRF_NOTIFYITEMDRAW;
+            // }
+            
+            // # Define trackbars edits handle and change it font styles {  
+                
+            windows_info trackbars_edits_handle {_T("Edit") , WS_CHILD | WS_VISIBLE | WS_BORDER | ES_NUMBER , 0 , 55 , 680 , 60 , 75 , 45 , &main_window_handle , 0 , 
+                ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                
+                init_the_array_of_windows(&array_of_trackbars_edits_windows , trackbars_edits_handle);
+                HFONT track_bars_edits_font_style { CreateFont( 35 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+                
+                for(int edits_index { 0 }; edits_index < 3; ++ edits_index) {
+                    SendMessage(array_of_trackbars_edits_windows[edits_index] , WM_SETFONT , (WPARAM)track_bars_edits_font_style , TRUE);
+                    SetWindowText(array_of_trackbars_edits_windows[edits_index] , _T("0") );
                 }
-
-                case CDDS_ITEMPREPAINT : {
+                
+                break;
+            }
+            
+            // # Change the thums rects background color {
+                
+            case WM_NOTIFY : {
+                LPNMHDR commen_ctrl_massage_struct { (LPNMHDR)long_parameter };
+                
+                if (commen_ctrl_massage_struct->code == NM_CUSTOMDRAW) {
+                    LPNMCUSTOMDRAW commen_ctrl_draw_struct { (LPNMCUSTOMDRAW)long_parameter };
                     
-                    switch (commen_ctrl_draw_struct->dwItemSpec) {
-                      
-                        case TBCD_THUMB : {
-                            HDC thums_device_context { commen_ctrl_draw_struct->hdc };
-                            RECT thums_rect { commen_ctrl_draw_struct->rc };
-                            HBRUSH trackbars_thums_brush { CreateSolidBrush(constant_rgb_values::black_40) };
-                            HBRUSH trackbars_thums_rect_brush { CreateSolidBrush(constant_rgb_values::dodger_blue) };
-                            FillRect(thums_device_context , &thums_rect , trackbars_thums_brush);
-                            DrawEdge(thums_device_context , &thums_rect , EDGE_RAISED , BF_RECT);
-                            FrameRect(thums_device_context , &thums_rect , trackbars_thums_rect_brush); 
-
-                            return CDRF_SKIPDEFAULT;
+                    switch (commen_ctrl_draw_struct->dwDrawStage) {
+                        
+                        case CDDS_PREPAINT : {
+                            return CDRF_NOTIFYITEMDRAW;
+                        }
+                        
+                        case CDDS_ITEMPREPAINT : {
+                            
+                            switch (commen_ctrl_draw_struct->dwItemSpec) {
+                                
+                                case TBCD_THUMB : {
+                                    HDC thums_device_context { commen_ctrl_draw_struct->hdc };
+                                    RECT thums_rect { commen_ctrl_draw_struct->rc };
+                                    HBRUSH trackbars_thums_brush { CreateSolidBrush(constant_rgb_values::black_40) };
+                                    HBRUSH trackbars_thums_rect_brush { CreateSolidBrush(constant_rgb_values::light_sky_blue) };
+                                    FillRect(thums_device_context , &thums_rect , trackbars_thums_brush);
+                                    DrawEdge(thums_device_context , &thums_rect , EDGE_RAISED , BF_RECT);
+                                    FrameRect(thums_device_context , &thums_rect , trackbars_thums_rect_brush); 
+                                    return CDRF_SKIPDEFAULT;
+                                }
+                            }
+                            
+                            break;
                         }
                     }
-
-                    break;
+                }
+                
+                break;
+            }
+            
+            // }
+            
+            case WM_HSCROLL : {
+                HWND scrolled_trackbar_handle { (HWND)long_parameter };
+                auto current_trackbar_pos { SendMessage(scrolled_trackbar_handle , TBM_GETPOS , NULL , NULL) };
+                SendMessage(scrolled_trackbar_handle , TBM_SETSEL , TRUE , MAKELPARAM(0 , current_trackbar_pos));
+                InvalidateRect(array_of_trackbar_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , NULL , FALSE);
+                SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                break;
+            }
+            
+            // # Change the trackbars static class background color {
+                
+            case WM_CTLCOLORSTATIC : {
+                HWND static_handle { (HWND)long_parameter };
+                WCHAR static_class_type [256];
+                GetClassName(static_handle , static_class_type , 256);
+                auto class_name_in_wide_string { get_wide_string_from_wchars(static_class_type) };
+                
+                if (*class_name_in_wide_string == TEXT("msctls_trackbar32")) {
+                    HDC trackbar_background_device_context_handle { (HDC)word_parameter };
+                    HBRUSH trackbar_background_bursh_handle { CreateSolidBrush(constant_rgb_values::dodger_blue) };
+                    class_name_in_wide_string->clear();
+                    return (LRESULT)trackbar_background_bursh_handle;
+                } 
+                
+                class_name_in_wide_string->clear();
+                break;
+            }
+            
+            // }
+            
+            
+            case WM_CTLCOLOREDIT : {
+                HWND edits_handle { (HWND)long_parameter };
+                HDC edits_device_context_handle { (HDC)word_parameter };
+                HBRUSH edits_background_brush_handle { CreateSolidBrush(constant_rgb_values::black_40) };
+                HBRUSH edits_rects_brush_handle { CreateSolidBrush(constant_rgb_values::dodger_blue) };
+                RECT edits_rect {};
+                
+                if (!GetClientRect(edits_handle , &edits_rect)) {
+                   std::cout << "Error at getting the edits rect " << '\n';
                 }
 
+                DrawEdge(edits_device_context_handle , &edits_rect , EDGE_RAISED , BF_RECT);
+                FrameRect(edits_device_context_handle , &edits_rect , edits_rects_brush_handle);
+                SetBkMode(edits_device_context_handle , TRANSPARENT);    
+                SetBkColor(edits_device_context_handle , constant_rgb_values::black_40);
+                SetTextColor(edits_device_context_handle , constant_rgb_values::dodger_blue);    
+                return(LRESULT)edits_background_brush_handle;
             }
-        }
+            
+            // }
+            
+            case WM_MOVE : {
+                InvalidateRect(main_window_handle , NULL , TRUE);
+                break;
+            }
+            
 
-        break;
-    }
+            case WM_USER : {
+                std::cout << "WM_USER " << '\n'; 
+                break;
+            }
 
-    // }
-    
-    case WM_HSCROLL : {
-        HWND scrolled_trackbar_handle { (HWND)long_parameter };
-        auto current_trackbar_pos { SendMessage(scrolled_trackbar_handle , TBM_GETPOS , NULL , NULL) };
-        SendMessage(scrolled_trackbar_handle , TBM_SETSEL , TRUE , MAKELPARAM(0 , current_trackbar_pos));
-        InvalidateRect(array_of_trackbar_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , NULL , FALSE);
-        break;
-    }
 
-    // # Change the trackbars static class background color {
+            case WM_COMMAND : {
+                
+                // # Change trackbars thum position based on its edits content {
 
-    case WM_CTLCOLORSTATIC : {
-        HWND static_handle { (HWND)long_parameter };
-        WCHAR static_class_type [256];
-        GetClassName(static_handle , static_class_type , 256);
-        auto class_name_in_wide_string { get_wide_string_from_wchars(static_class_type) };
-        
-        if (*class_name_in_wide_string == TEXT("msctls_trackbar32")) {
-            HDC trackbar_background_device_context_handle { (HDC)word_parameter };
-            HBRUSH trackbar_background_bursh_handle { CreateSolidBrush(constant_rgb_values::dodger_blue) };
-            class_name_in_wide_string->clear();
-            return (LRESULT)trackbar_background_bursh_handle;
-        } 
-        
-        class_name_in_wide_string->clear();
-        break;
-    }
+                if (HIWORD(word_parameter) == EN_CHANGE) {
+                    auto windows_lenght { GetWindowTextLength(array_of_trackbars_edits_windows[LOWORD(word_parameter)]) + 1 };
+                    WCHAR* edits_text_content { new WCHAR[windows_lenght] };
+                    GetWindowText(array_of_trackbars_edits_windows[LOWORD(word_parameter)] , edits_text_content , windows_lenght);
+                    auto new_value_in_wide_string_ptr { get_wide_string_from_wchars(edits_text_content) };
+                    int new_trackbars_thum_position { ((!new_value_in_wide_string_ptr->empty()) ? std::stoi(*new_value_in_wide_string_ptr ) : 0) };
+                    
+                    if (new_trackbars_thum_position <= 255 && new_trackbars_thum_position >=0) {
+                        SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETPOS , TRUE , new_trackbars_thum_position);
+                        SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETSEL , TRUE , MAKELPARAM(0 , new_trackbars_thum_position));
+                        InvalidateRect(array_of_trackbar_windows[LOWORD(word_parameter)] , NULL , TRUE);
+                    }
+                    
+                    new_value_in_wide_string_ptr->clear();
+                    delete[]edits_text_content;
+                }
 
-    // }
+                break;
+            }
 
-    case WM_MOVE : {
-        InvalidateRect(main_window_handle , NULL , TRUE);
-        break;
-    }
+            // }
 
-    case WM_DESTROY : {
-        ExitProcess(0);
-        break;
-    }
+            case WM_DESTROY : {
+                ExitProcess(0);
+                break;
+            }
 
-    default : {
-       // return to default window in the unhandle massage {
-       return DefWindowProc(main_window_handle , event_type , word_parameter , long_parameter);
-       // }
-    }
+            default : {
+                // return to default window in the unhandle massage {
+                return DefWindowProc(main_window_handle , event_type , word_parameter , long_parameter);
+                // }
+            }
 
     }
 
