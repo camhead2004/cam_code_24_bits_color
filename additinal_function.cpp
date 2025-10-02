@@ -22,7 +22,7 @@ void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORR
    FrameRect(statics_device_context_handle , &paint_info.rcPaint , static_window_rects_brush);
 
    if (windoes_text) {
-       HFONT static_windwos_font_style { CreateFont(20 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+       HFONT static_windwos_font_style { CreateFont(25 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
        SelectObject(statics_device_context_handle , static_windwos_font_style);
        SetBkMode(statics_device_context_handle , TRANSPARENT);
        SetTextColor(statics_device_context_handle , *statics_text_color);
@@ -47,8 +47,39 @@ std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id) {
     auto text_iterator { ctrl_to_text_map.find(input_ctrls_id) };
 
     if (text_iterator != ctrl_to_text_map.end()) {
-        return &text_iterator->second;
+        outputs_text = text_iterator->second; 
+        return &outputs_text;
     }
     
     return nullptr;
+}
+
+
+COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls_id) {
+    static COLORREF outputs_rgb_values {};
+
+    std::unordered_map<int , COLORREF> ctrl_to_rgb_map {
+        { 0 , constant_rgb_values::black_40 } , { 1 ,  constant_rgb_values::black_40 } , { 2 ,  constant_rgb_values::black_40 } , 
+        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue }
+    };
+
+    auto rgb_iterator { ctrl_to_rgb_map.find(input_ctrls_id) };
+
+    if (rgb_iterator != ctrl_to_rgb_map.end()) {
+        outputs_rgb_values = rgb_iterator->second;
+        return &outputs_rgb_values;
+    }
+    
+    return nullptr;
+}
+
+
+std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []) {
+    static std::wstring output_wide_string {};
+
+    for(int w_char_index { 0 }; wide_chars[w_char_index] != '\0'; ++ w_char_index) {
+      output_wide_string.push_back(wide_chars[w_char_index]);
+    }
+
+    return &output_wide_string;
 }

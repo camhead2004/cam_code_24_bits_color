@@ -43,5 +43,7 @@ void init_the_array_of_windows (windows input_of_the_windows , windows_info inpu
 
 void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr);
 std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id);
+COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls_id);
+std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []);
 
 # endif
