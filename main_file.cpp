@@ -17,144 +17,7 @@
 
 # include "constant_rgb_value.hpp"
 # include "additinal_function.hpp"
-
-// Defince the RGB , Binary and Hex static class windows title proc for chaning the appearance {
-
-LRESULT CALLBACK const_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
-    WNDPROC old_static_proc { (WNDPROC)GetProp(windows_handle , _T("static_prop")) };
-    
-    switch (msg_type) {
-        
-        case WM_PAINT : {
-            auto windows_text_ptr { output_windows_text_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) };
-            
-        paint_the_static_windows(&windows_handle , output_windows_backctround_color_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) , windows_text_ptr 
-        , (( GetDlgCtrlID(windows_handle) > 2) ? &constant_rgb_values::black_40: &constant_rgb_values::dodger_blue));
-        
-        windows_text_ptr->clear();
-        break;
-    }
-    
-    default: {
-        break;
-    }
-    
-}
-
-return CallWindowProc(old_static_proc , windows_handle , msg_type , word_parameter , long_parameter);
-}
-
-// }
-
-LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
-    WNDPROC old_binary_static_proc { (WNDPROC)GetProp(windows_handle , _T("Binary")) };
-    static std::array<COLORREF , 24> static_background_colors {};
-    static std::array<COLORREF , 24> static_text_colors {};
-    static std::uint32_t* color_in_24_bit_ptr { nullptr };
-    static std::uint32_t users_selected_bit_masks { 0b0000'0000'0000'0000'0000'0000 }; 
-    static std::array<std::uint32_t , 24> single_mask {}; 
-    static COLORREF static_text_color { constant_rgb_values::dodger_blue };
-    static bool is_on_the_rect { false };
-    static bool is_right_clicked_hold { false };
-    static bool is_mouse_wheel_hold { false };
-    TRACKMOUSEEVENT cursor_tracker {};
-    ZeroMemory(&cursor_tracker , sizeof(cursor_tracker));
-    cursor_tracker.cbSize = sizeof(TRACKMOUSEEVENT);
-    cursor_tracker.dwFlags = TME_LEAVE;
-    cursor_tracker.dwHoverTime = 0;
-    cursor_tracker.hwndTrack = windows_handle;
-    
-    switch (msg_type) {
-        
-        case WM_USER : {
-            std::fill(static_background_colors.begin() , static_background_colors.end() , constant_rgb_values::black_40);
-            std::fill(static_text_colors.begin() , static_text_colors.end() , constant_rgb_values::dodger_blue);
-            color_in_24_bit_ptr = (std::uint32_t*)long_parameter;
-
-            for(int mask_index { 0 }; mask_index < 24; ++ mask_index) {
-               single_mask[mask_index] = (0b0000'0000'0000'0000'0000'0001 << mask_index);
-            }
-
-            break;
-        }
-        
-        case WM_PAINT : {
-            std::wstring windows_text { ((*color_in_24_bit_ptr & single_mask[ 23 - GetDlgCtrlID(windows_handle)] )? TEXT("1") : TEXT("0") ) };
-            paint_the_static_windows(&windows_handle , &static_background_colors[GetDlgCtrlID(windows_handle)] , &windows_text , &static_text_colors[GetDlgCtrlID(windows_handle)]);
-            break;
-        }
-        
-        case WM_MOUSEMOVE : {
-            is_on_the_rect = true;
-            TrackMouseEvent(&cursor_tracker);
-            
-            if ((MK_RBUTTON & word_parameter) && (static_background_colors[GetDlgCtrlID(windows_handle)] != constant_rgb_values::black_40) ) {
-                is_right_clicked_hold  = true;
-                users_selected_bit_masks &= ~single_mask[23 - GetDlgCtrlID(windows_handle)]; 
-                static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::black_40;
-            }
-            
-            else if ((MK_MBUTTON & word_parameter) && (static_background_colors[GetDlgCtrlID(windows_handle)] != constant_rgb_values::spring_green))  {
-                users_selected_bit_masks |= single_mask[23 - GetDlgCtrlID(windows_handle)]; 
-                static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::spring_green;
-                is_mouse_wheel_hold = true;
-            }
-            
-            else if (MK_LBUTTON & word_parameter) {
-                static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::steel_blue;
-            }
-            
-            else {
-
-                if (static_background_colors[GetDlgCtrlID(windows_handle)] != constant_rgb_values::light_sky_blue) {
-                    static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::light_sky_blue;
-                    static_text_colors[GetDlgCtrlID(windows_handle)] =  constant_rgb_values::black_40;
-                }
-            }
-            
-            InvalidateRect(windows_handle , NULL , TRUE);
-            
-            break;
-        }
-        
-        case WM_MOUSELEAVE : {
-            is_on_the_rect = false;
-            static_background_colors[GetDlgCtrlID(windows_handle)] = (((users_selected_bit_masks & single_mask[23 - GetDlgCtrlID(windows_handle)]))? constant_rgb_values::spring_green : constant_rgb_values::black_40);
-            static_text_colors[GetDlgCtrlID(windows_handle)] = (((users_selected_bit_masks & single_mask[23 - GetDlgCtrlID(windows_handle)]))? constant_rgb_values::black_40 : constant_rgb_values::dodger_blue);
-            InvalidateRect(windows_handle , NULL , TRUE);
-            break;
-        }
-        
-        case WM_LBUTTONDOWN : {
-            static_background_colors[GetDlgCtrlID(windows_handle)] = ((is_on_the_rect) ? constant_rgb_values::steel_blue : constant_rgb_values::black_40);
-            static_text_colors[GetDlgCtrlID(windows_handle)] =  constant_rgb_values::black_40;
-            InvalidateRect(windows_handle , NULL , TRUE);
-            break;
-        }
-        
-        case WM_LBUTTONDBLCLK : {
-            static_text_colors[GetDlgCtrlID(windows_handle)] =  constant_rgb_values::black_40;
-            static_background_colors[GetDlgCtrlID(windows_handle)] = ((is_on_the_rect) ? constant_rgb_values::steel_blue : constant_rgb_values::black_40);
-            InvalidateRect(windows_handle , NULL , TRUE);
-            break;
-        }
-        
-        case WM_LBUTTONUP : {
-            users_selected_bit_masks ^= single_mask[23 - GetDlgCtrlID(windows_handle)]; 
-            static_background_colors[GetDlgCtrlID(windows_handle)] = ((is_on_the_rect) ? constant_rgb_values::light_sky_blue : constant_rgb_values::black_40);
-            static_text_colors[GetDlgCtrlID(windows_handle)] =  ((is_on_the_rect) ? constant_rgb_values::black_40 : constant_rgb_values::dodger_blue);
-            InvalidateRect(windows_handle , NULL , TRUE);
-            break;
-        }
-
-
-       default : {
-          break;
-       }
-    }
-
-    return CallWindowProc(old_binary_static_proc , windows_handle , msg_type , word_parameter , long_parameter);
-}
+# include "static_binary_windows.hpp"
 
 
 // Defince the base window handle proc {
@@ -167,84 +30,91 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
     static std::array<HWND , 3> array_of_static_class_rgb_titles_for_binary {};
     static std::array<HWND , 24> array_of_binary_static_class {};
     static std::uint32_t color_in_24_bit_value {};
+    static std::array<HWND , 3> array_of_bitwise_operators_button {};
 
     
     switch (event_type) {
         
-        case WM_CREATE : {
-            LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
-            main_windows_style |= WS_SYSMENU | WS_CAPTION;
-            SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
-            
-            // Defince the RGB , Binary and Hex static class windows handle {
+            case WM_CREATE : {
+                LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
+                main_windows_style |= WS_SYSMENU | WS_CAPTION;
+                SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
                 
-            windows_info static_class_title_windows {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 0 , 230 , 32 , 10 , 720 , 27 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-            init_the_array_of_windows(&array_of_static_class_titles , static_class_title_windows);
-            subclassed_array_of_windows_to_the_proc(&array_of_static_class_titles , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
-            
-            // }
-            
-            
-            // Defince trackbars Red Green Blue static class windows {
+                // Defince the RGB , Binary and Hex static class windows handle {
+                    
+                windows_info static_class_title_windows {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 0 , 230 , 32 , 10 , 720 , 27 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&array_of_static_class_titles , static_class_title_windows);
+                subclassed_array_of_windows_to_the_proc(&array_of_static_class_titles , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
                 
-            static_class_title_windows.first_windows_windows_ctrl_id = 3;
-            static_class_title_windows.windwos_distance_by_x = 0;
-            static_class_title_windows.windwos_distance_by_y = 55;
-            static_class_title_windows.windows_top_y_position = 60;
-            static_class_title_windows.windows_width = 100;
-            static_class_title_windows.windows_height = 45;
-            init_the_array_of_windows(&array_of_trackbars_static_class_rgb_titel_windows , static_class_title_windows);
-            subclassed_array_of_windows_to_the_proc(&array_of_trackbars_static_class_rgb_titel_windows, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
-            
-            // }
-            
-            
-            // # Define the rgb trackbars  
-            
-            windows_info rgb_trackbars {_T("msctls_trackbar32") ,  WS_CHILD | WS_VISIBLE | WS_BORDER | TBS_HORZ | TBS_BOTH | TBS_AUTOTICKS | TBS_ENABLESELRANGE, 0 , 55 , 135 , 60 , 545 , 45 , &main_window_handle , 0 , 
-            ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-            
-            init_the_array_of_windows(&array_of_trackbar_windows , rgb_trackbars );
-            
-            for(int trackbar_handle_index { 0 }; trackbar_handle_index < 3; ++ trackbar_handle_index) {
-                SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETRANGE , TRUE , MAKEWPARAM(0 , 255));
-                SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETTICFREQ , 51 , TRUE);
-            }
+                // }
                 
-            // }
-            
-            // # Define trackbars edits handle and change it font styles {  
-              
                 
-            windows_info trackbars_edits_handle {_T("Edit") , WS_CHILD | WS_VISIBLE | WS_BORDER | ES_NUMBER , 0 , 55 , 680 , 60 , 70 , 45 , &main_window_handle , 0 , 
-            ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-            
-            init_the_array_of_windows(&array_of_trackbars_edits_windows , trackbars_edits_handle);
-            HFONT track_bars_edits_font_style { CreateFont( 33 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
-            
-            for(int edits_index { 0 }; edits_index < 3; ++ edits_index) {
-                SendMessage(array_of_trackbars_edits_windows[edits_index] , WM_SETFONT , (WPARAM)track_bars_edits_font_style , TRUE);
-                SetWindowText(array_of_trackbars_edits_windows[edits_index] , _T("0") );
-            }
-            
-            // }
+                // Defince trackbars Red Green Blue static class windows {
+                    
+                static_class_title_windows.first_windows_windows_ctrl_id = 3;
+                static_class_title_windows.windwos_distance_by_x = 0;
+                static_class_title_windows.windwos_distance_by_y = 55;
+                static_class_title_windows.windows_top_y_position = 60;
+                static_class_title_windows.windows_width = 100;
+                static_class_title_windows.windows_height = 45;
+                init_the_array_of_windows(&array_of_trackbars_static_class_rgb_titel_windows , static_class_title_windows);
+                subclassed_array_of_windows_to_the_proc(&array_of_trackbars_static_class_rgb_titel_windows, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
+                
+                // }
+                
+                
+                // # Define the rgb trackbars  
+                
+                windows_info rgb_trackbars {_T("msctls_trackbar32") ,  WS_CHILD | WS_VISIBLE | WS_BORDER | TBS_HORZ | TBS_BOTH | TBS_AUTOTICKS | TBS_ENABLESELRANGE, 0 , 55 , 135 , 60 , 545 , 45 , &main_window_handle , 0 , 
+                ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                
+                init_the_array_of_windows(&array_of_trackbar_windows , rgb_trackbars );
+                
+                for(int trackbar_handle_index { 0 }; trackbar_handle_index < 3; ++ trackbar_handle_index) {
+                    SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETRANGE , TRUE , MAKEWPARAM(0 , 255));
+                    SendMessage(array_of_trackbar_windows[trackbar_handle_index] , TBM_SETTICFREQ , 51 , TRUE);
+                }
+                    
+                // }
+                
+                // # Define trackbars edits handle and change it font styles {  
+                
+                    
+                windows_info trackbars_edits_handle {_T("Edit") , WS_CHILD | WS_VISIBLE | WS_BORDER | ES_NUMBER , 0 , 55 , 680 , 60 , 70 , 45 , &main_window_handle , 0 , 
+                ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                
+                init_the_array_of_windows(&array_of_trackbars_edits_windows , trackbars_edits_handle);
+                HFONT track_bars_edits_font_style { CreateFont( 33 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+                
+                for(int edits_index { 0 }; edits_index < 3; ++ edits_index) {
+                    SendMessage(array_of_trackbars_edits_windows[edits_index] , WM_SETFONT , (WPARAM)track_bars_edits_font_style , TRUE);
+                    SetWindowText(array_of_trackbars_edits_windows[edits_index] , _T("0") );
+                }
+                
+                // }
 
-            // # Define rgb title handle for the binary a {
-            
-            windows_info static_class_rgb_title_windows_style_for_binary {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 240 , 0 , 32 , 290 , 240 , 30 , &main_window_handle , 3 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-            init_the_array_of_windows(&array_of_static_class_rgb_titles_for_binary, static_class_rgb_title_windows_style_for_binary);
-            subclassed_array_of_windows_to_the_proc(&array_of_static_class_rgb_titles_for_binary, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
-            
-            // }
-            
-            
-            windows_info binary_static_class_windows_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 30 , 0 , 32 , 320 , 30 , 30 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
-            init_the_array_of_windows(&array_of_binary_static_class, binary_static_class_windows_style);
-            subclassed_array_of_windows_to_the_proc(&array_of_binary_static_class , _T("binary") , (LONG_PTR)binary_static_class_windows_proc);
-            SendMessage(array_of_binary_static_class[0] , WM_USER , NULL , (LPARAM)&color_in_24_bit_value);
-             
-            
-              break;
+                // # Define rgb title handle for the binary a {
+                
+                windows_info static_class_rgb_title_windows_style_for_binary {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 240 , 0 , 32 , 290 , 240 , 30 , &main_window_handle , 3 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&array_of_static_class_rgb_titles_for_binary, static_class_rgb_title_windows_style_for_binary);
+                subclassed_array_of_windows_to_the_proc(&array_of_static_class_rgb_titles_for_binary, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
+                
+                // }
+
+                // # Defince the 24 static class windows for the 24 bit color representation {
+                
+                windows_info binary_static_class_windows_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 30 , 0 , 32 , 320 , 30 , 30 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&array_of_binary_static_class, binary_static_class_windows_style);
+                subclassed_array_of_windows_to_the_proc(&array_of_binary_static_class , _T("binary") , (LONG_PTR)binary_static_class_windows_proc);
+                SendMessage(array_of_binary_static_class[0] , WM_USER , NULL , (LPARAM)&color_in_24_bit_value);
+                
+                // }
+                
+                windows_info button_class_bitwise_windows_style {_T("Button") , WS_CHILD | WS_VISIBLE | WS_BORDER | BS_PUSHBOX  , 130 , 0 , 212 , 390  , 100 , 30 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&array_of_bitwise_operators_button, button_class_bitwise_windows_style);
+                subclassed_array_of_windows_to_the_proc(&array_of_bitwise_operators_button , _T("bitwise_button") , (LONG_PTR)bitwise_operators_button_proc);
+                
+                break;
             }
 
             
@@ -283,6 +153,10 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                             break;
                         }
                     }
+                }
+
+                switch (LOWORD(word_parameter)) {
+                
                 }
                 
                 break;
@@ -395,6 +269,28 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                     delete[]edits_text_content;
                 }
 
+                switch (LOWORD(word_parameter)) {
+
+                    case 0 : {
+                        std::cout << "Set" << '\n';
+                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                        break;
+                    }                    
+                    
+                    case 1 : {
+                        std::cout << "Reset" << '\n';
+                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                        break;
+                    }
+                    
+                    case 2 : {
+                        std::cout << "Reset" << '\n';
+                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                        break;
+                    }     
+
+                }
+                    
                 break;
             }
 

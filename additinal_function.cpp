@@ -6,23 +6,34 @@
 
 # include "constant_rgb_value.hpp"
 
+void init_mouse_tracker(const HWND* const input_window_handle_ptr , TRACKMOUSEEVENT* const cursor_tracker_ptr) {
+   ZeroMemory(cursor_tracker_ptr , sizeof(*cursor_tracker_ptr));
+   cursor_tracker_ptr->cbSize = sizeof(TRACKMOUSEEVENT);
+   cursor_tracker_ptr->dwFlags = TME_LEAVE;
+   cursor_tracker_ptr->dwHoverTime = 0;
+   cursor_tracker_ptr->hwndTrack = *input_window_handle_ptr;
+}
+
+
 void subclassed_array_of_windows_to_proc_window(const HWND* const windows_handle_ptr , LPCWSTR prop_id  , LONG_PTR windows_proc) {
    WNDPROC old_windows_proc { (WNDPROC)SetWindowLongPtr(*windows_handle_ptr , GWLP_WNDPROC , windows_proc) };
    SetProp(*windows_handle_ptr , prop_id , (HANDLE)windows_proc);
 }
 
 
-void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr) {
+void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , int fonts_height , int edge_style , 
+    const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr) {
+        
    PAINTSTRUCT paint_info {}; 
    HDC statics_device_context_handle { BeginPaint(*static_handle_ptr , &paint_info) };
    HBRUSH static_window_backgrounds_brush { CreateSolidBrush(*statics_background_color) };
    HBRUSH static_window_rects_brush { CreateSolidBrush(constant_rgb_values::light_sky_blue) };
    FillRect(statics_device_context_handle , &paint_info.rcPaint , static_window_backgrounds_brush);
-   DrawEdge(statics_device_context_handle , &paint_info.rcPaint , EDGE_RAISED , BF_RECT);
+   DrawEdge(statics_device_context_handle , &paint_info.rcPaint , edge_style , BF_RECT);
    FrameRect(statics_device_context_handle , &paint_info.rcPaint , static_window_rects_brush);
 
    if (windoes_text) {
-       HFONT static_windwos_font_style { CreateFont(25 , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+       HFONT static_windwos_font_style { CreateFont(fonts_height , 0 , 0 , 0 , 1000 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
        SelectObject(statics_device_context_handle , static_windwos_font_style);
        SetBkMode(statics_device_context_handle , TRANSPARENT);
        SetTextColor(statics_device_context_handle , *statics_text_color);
