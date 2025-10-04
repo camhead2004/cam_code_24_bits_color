@@ -16,7 +16,7 @@ void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORR
    PAINTSTRUCT paint_info {}; 
    HDC statics_device_context_handle { BeginPaint(*static_handle_ptr , &paint_info) };
    HBRUSH static_window_backgrounds_brush { CreateSolidBrush(*statics_background_color) };
-   HBRUSH static_window_rects_brush { CreateSolidBrush(constant_rgb_values::dodger_blue) };
+   HBRUSH static_window_rects_brush { CreateSolidBrush(constant_rgb_values::light_sky_blue) };
    FillRect(statics_device_context_handle , &paint_info.rcPaint , static_window_backgrounds_brush);
    DrawEdge(statics_device_context_handle , &paint_info.rcPaint , EDGE_RAISED , BF_RECT);
    FrameRect(statics_device_context_handle , &paint_info.rcPaint , static_window_rects_brush);
