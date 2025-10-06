@@ -13,6 +13,9 @@
 # include <commctrl.h>
 # include <tchar.h>
 
+
+# include <bitset>
+
 # pragma comment (lib , "comctl32.lib")
 
 # include "constant_rgb_value.hpp"
@@ -30,6 +33,8 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
     static std::array<HWND , 3> array_of_static_class_rgb_titles_for_binary {};
     static std::array<HWND , 24> array_of_binary_static_class {};
     static std::uint32_t color_in_24_bit_value {};
+    static std::uint32_t* users_selected_bitmasks_ptr {};
+    static std::array<std::uint32_t , 24> single_bit_masks {};
     static std::array<HWND , 3> array_of_bitwise_operators_button {};
 
     
@@ -39,7 +44,11 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
                 main_windows_style |= WS_SYSMENU | WS_CAPTION;
                 SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
-                
+
+                for (int bit_masks { 0 }; bit_masks < 24; ++ bit_masks) {
+                    single_bit_masks[bit_masks] = (0b0000'0000'0000'0000'0000'0001 << bit_masks); 
+                }
+
                 // Defince the RGB , Binary and Hex static class windows handle {
                     
                 windows_info static_class_title_windows {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 0 , 230 , 32 , 10 , 720 , 27 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
@@ -107,10 +116,11 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 init_the_array_of_windows(&array_of_binary_static_class, binary_static_class_windows_style);
                 subclassed_array_of_windows_to_the_proc(&array_of_binary_static_class , _T("binary") , (LONG_PTR)binary_static_class_windows_proc);
                 SendMessage(array_of_binary_static_class[0] , WM_USER , NULL , (LPARAM)&color_in_24_bit_value);
+                SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , NULL , NULL);
                 
                 // }
                 
-                windows_info button_class_bitwise_windows_style {_T("Button") , WS_CHILD | WS_VISIBLE | WS_BORDER | BS_PUSHBOX  , 130 , 0 , 212 , 390  , 100 , 30 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                windows_info button_class_bitwise_windows_style {_T("Button") , WS_CHILD | WS_VISIBLE | WS_BORDER | BS_PUSHBOX  , 130 , 0 , 212 , 390  , 100 , 30 , &main_window_handle , 24 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
                 init_the_array_of_windows(&array_of_bitwise_operators_button, button_class_bitwise_windows_style);
                 subclassed_array_of_windows_to_the_proc(&array_of_bitwise_operators_button , _T("bitwise_button") , (LONG_PTR)bitwise_operators_button_proc);
                 
@@ -235,6 +245,7 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 return(LRESULT)edits_background_brush_handle;
             }
             
+
             // }
             
             case WM_MOVE : {
@@ -269,31 +280,43 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                     delete[]edits_text_content;
                 }
 
-                switch (LOWORD(word_parameter)) {
+                
+                if (HIWORD(word_parameter) == BN_CLICKED && LOWORD(word_parameter) <= 26 && LOWORD(word_parameter) >= 24) {
+                    SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , NULL , NULL);
+                    auto users_selected_bit_masks { GetWindowLong(main_window_handle , GWLP_USERDATA) };
 
-                    case 0 : {
-                        std::cout << "Set" << '\n';
-                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
-                        break;
-                    }                    
+                    switch (LOWORD(word_parameter)) {
+                        case 24 : {
+                            color_in_24_bit_value |= users_selected_bit_masks;
+                            break;
+                        }
+                        
+                        case 25 : {
+                            color_in_24_bit_value &= ~users_selected_bit_masks;
+                            break;
+                        }
+                        
+                        case 26 : {
+                            color_in_24_bit_value ^= users_selected_bit_masks;
+                            break;
+                        }                        
+                    }   
                     
-                    case 1 : {
-                        std::cout << "Reset" << '\n';
-                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
-                        break;
+                    for(int single_bit_masks_index { 0 }; single_bit_masks_index < 24; ++single_bit_masks_index) {
+                        
+                        if (users_selected_bit_masks & single_bit_masks[single_bit_masks_index]) {
+                            InvalidateRect(array_of_binary_static_class[23 - single_bit_masks_index] , NULL , TRUE);
+                        }
                     }
                     
-                    case 2 : {
-                        std::cout << "Reset" << '\n';
-                        SendMessage(main_window_handle , WM_USER , NULL , NULL);
-                        break;
-                    }     
-
+                    SendMessage(main_window_handle , WM_USER , NULL , NULL);
                 }
-                    
+                
                 break;
             }
-
+                
+            //}
+            
             // }
 
             case WM_DESTROY : {

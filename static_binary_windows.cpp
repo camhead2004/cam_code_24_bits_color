@@ -13,7 +13,7 @@ std::wstring* buttons_text_based_on_its_ctrl_color(int input_ctrls_id) {
     static std::wstring output_wide_string { TEXT("Error!") };
 
     std::unordered_map<int , std::wstring> ctrl_to_text_map {
-        { 0 , TEXT("Set") } , { 1 , TEXT("Reset") } , { 2 , TEXT("Flip") }
+        { 24 , TEXT("Set") } , { 25 , TEXT("Reset") } , { 26 , TEXT("Flip") }
     };
 
     auto text_iterator { ctrl_to_text_map.find(input_ctrls_id) };
@@ -54,10 +54,11 @@ return CallWindowProc(old_static_proc , windows_handle , msg_type , word_paramet
 
 // }
 
-
+# include <bitset>
 // # Define 24 static class windows proc for the binary selection  {
 
 LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
+    HWND parent_window_handle { GetParent(windows_handle) };
     WNDPROC old_binary_static_proc { (WNDPROC)GetProp(windows_handle , _T("Binary")) };
     static std::array<COLORREF , 24> static_background_colors {};
     static std::array<COLORREF , 24> static_text_colors {};
@@ -82,9 +83,16 @@ LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg
                 single_mask[mask_index] = (0b0000'0000'0000'0000'0000'0001 << mask_index);
             }
             
+            std::cout << "static WM_USER " << '\n';
+            
             break;
         }
         
+        case WM_USER + 1 : {
+            SetWindowLongPtr(parent_window_handle , GWLP_USERDATA , (LONG_PTR)users_selected_bit_masks);
+            break;
+        }
+          
         case WM_PAINT : {
             std::wstring windows_text { ((*color_in_24_bit_ptr & single_mask[ 23 - GetDlgCtrlID(windows_handle)] )? TEXT("1") : TEXT("0") ) };
             
