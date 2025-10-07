@@ -52,7 +52,7 @@ std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id) {
 
     std::unordered_map<int , std::wstring> ctrl_to_text_map {
         { 0 , TEXT("RGB") } , { 1 , TEXT("Binary") } , { 2 , TEXT("Hexadcimal") } , 
-        { 3 , TEXT("Red") } , { 4 , TEXT("Green") } , { 5 , TEXT("Blue") }
+        { 3 , TEXT("Red") } , { 4 , TEXT("Green") } , { 5 , TEXT("Blue") } , { -1 , TEXT("#") }
     };
 
     auto text_iterator { ctrl_to_text_map.find(input_ctrls_id) };
@@ -71,7 +71,7 @@ COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls
 
     std::unordered_map<int , COLORREF> ctrl_to_rgb_map {
         { 0 , constant_rgb_values::black_40 } , { 1 ,  constant_rgb_values::black_40 } , { 2 ,  constant_rgb_values::black_40 } , 
-        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue }
+        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue } , { -1 , constant_rgb_values::black_40 }
     };
 
     auto rgb_iterator { ctrl_to_rgb_map.find(input_ctrls_id) };
@@ -93,4 +93,37 @@ std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []) {
     }
 
     return &output_wide_string;
+}
+
+
+
+bool is_hex_digit(wchar_t input_wide_char) {
+
+    switch(input_wide_char) {
+
+        case TEXT('0') :
+        case TEXT('1') :
+        case TEXT('2') :
+        case TEXT('3') :
+        case TEXT('4') :
+        case TEXT('5') :
+        case TEXT('6') :
+        case TEXT('7') :
+        case TEXT('8') :
+        case TEXT('9') :
+        case TEXT('A') :
+        case TEXT('B') :
+        case TEXT('C') :
+        case TEXT('D') :
+        case TEXT('#') :
+        case TEXT('F') :
+          return true;
+
+
+        default :
+          return false;
+
+    }
+
+    return false;
 }

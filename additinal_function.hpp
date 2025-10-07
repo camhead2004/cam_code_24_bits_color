@@ -48,5 +48,6 @@ std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id);
 COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls_id);
 std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []);
 void init_mouse_tracker(const HWND* const input_window_handle_ptr , TRACKMOUSEEVENT* const cursor_tracker_ptr);
+bool is_hex_digit(wchar_t input_wide_char);
 
 # endif

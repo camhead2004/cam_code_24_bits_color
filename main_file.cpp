@@ -8,6 +8,7 @@
 # include <string>
 # include <array>
 # include <cstdint>
+# include <algorithm>
 # include <windows.h>
 # include <windowsx.h>
 # include <commctrl.h>
@@ -23,10 +24,45 @@
 # include "static_binary_windows.hpp"
 
 
+LRESULT CALLBACK hex_edits_proc(HWND window_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
+    WNDPROC old_edits_hex_proc { (WNDPROC)GetProp(window_handle , _T("hex_prop")) };
+
+    switch(msg_type) {
+
+        case WM_KEYUP : {
+            int sels_start {};
+            int sels_end {};
+            HWND parent_window_handle { GetParent(window_handle) };
+            auto hexs_edits_lenght { GetWindowTextLength(window_handle) + 1 };
+            WCHAR* edits_content { new WCHAR[hexs_edits_lenght] };
+            GetWindowText(window_handle , edits_content , hexs_edits_lenght);
+            auto windows_text_in_wide_string_type { get_wide_string_from_wchars(edits_content) };
+
+            windows_text_in_wide_string_type->erase(std::remove_if(windows_text_in_wide_string_type->begin() , windows_text_in_wide_string_type->end() , [](wchar_t input_wide_char){ return !is_hex_digit(input_wide_char);}) 
+            , windows_text_in_wide_string_type->end());
+            
+            while(windows_text_in_wide_string_type->size() > 6) {
+                windows_text_in_wide_string_type->pop_back();
+            }
+
+            SendMessage(window_handle , EM_GETSEL , (WPARAM)&sels_start , (LPARAM)&sels_end);
+            SetWindowText(window_handle , windows_text_in_wide_string_type->c_str());
+            SendMessage(window_handle , EM_SETSEL , sels_start , sels_end);
+      
+            windows_text_in_wide_string_type->clear();
+            delete[]edits_content;
+            break;
+        }
+    }
+
+
+    return CallWindowProc(old_edits_hex_proc , window_handle , msg_type , word_parameter , long_parameter);
+}
+
 // Defince the base window handle proc {
     
 LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WPARAM word_parameter , LPARAM long_parameter) {
-    static std::array<HWND , 3> array_of_static_class_titles {};
+    static std::array<HWND , 2> array_of_static_class_titles {};
     static std::array<HWND , 3> array_of_trackbars_static_class_rgb_titel_windows {};
     static std::array<HWND , 3> array_of_trackbar_windows {};
     static std::array<HWND , 3> array_of_trackbars_edits_windows {};
@@ -36,7 +72,9 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
     static std::uint32_t* users_selected_bitmasks_ptr {};
     static std::array<std::uint32_t , 24> single_bit_masks {};
     static std::array<HWND , 3> array_of_bitwise_operators_button {};
-
+    static std::array<HWND , 1> static_class_hex_titel_window_handle {};
+    static std::array<HWND , 1> static_class_hex_logo_window_handle {};
+    static std::array<HWND , 1> edit_class_hexs_window_handle {};
     
     switch (event_type) {
         
@@ -101,32 +139,55 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 }
                 
                 // }
-
-                // # Define rgb title handle for the binary a {
                 
+                // # Define rgb title handle for the binary a {
+                    
                 windows_info static_class_rgb_title_windows_style_for_binary {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 240 , 0 , 32 , 290 , 240 , 30 , &main_window_handle , 3 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
                 init_the_array_of_windows(&array_of_static_class_rgb_titles_for_binary, static_class_rgb_title_windows_style_for_binary);
                 subclassed_array_of_windows_to_the_proc(&array_of_static_class_rgb_titles_for_binary, _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
                 
                 // }
-
-                // # Defince the 24 static class windows for the 24 bit color representation {
                 
+                // # Defince the 24 static class windows for the 24 bit color representation {
+                    
                 windows_info binary_static_class_windows_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER | SS_NOTIFY , 30 , 0 , 32 , 320 , 30 , 30 , &main_window_handle , 0 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
                 init_the_array_of_windows(&array_of_binary_static_class, binary_static_class_windows_style);
                 subclassed_array_of_windows_to_the_proc(&array_of_binary_static_class , _T("binary") , (LONG_PTR)binary_static_class_windows_proc);
-                SendMessage(array_of_binary_static_class[0] , WM_USER , NULL , (LPARAM)&color_in_24_bit_value);
-                SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , NULL , NULL);
+                SendMessage(array_of_binary_static_class[0] , WM_USER , 0 , (LPARAM)&color_in_24_bit_value);
+                SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , 0 , 0);
                 
                 // }
                 
+                // # Defince bitwise buttons handle {
+                    
                 windows_info button_class_bitwise_windows_style {_T("Button") , WS_CHILD | WS_VISIBLE | WS_BORDER | BS_PUSHBOX  , 130 , 0 , 212 , 390  , 100 , 30 , &main_window_handle , 24 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
                 init_the_array_of_windows(&array_of_bitwise_operators_button, button_class_bitwise_windows_style);
                 subclassed_array_of_windows_to_the_proc(&array_of_bitwise_operators_button , _T("bitwise_button") , (LONG_PTR)bitwise_operators_button_proc);
                 
+                // }
+                
+                // # Define the hex title , hex logo and hexs edits handle {
+
+                windows_info static_class_hex_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER , 0 , 0 , 27 , 470 , 231 , 30 , &main_window_handle , 2 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&static_class_hex_titel_window_handle, static_class_hex_style);
+                subclassed_array_of_windows_to_the_proc(&static_class_hex_titel_window_handle , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
+                static_class_hex_style.windows_top_y_position = 530;
+                static_class_hex_style.windows_width = 35;
+                static_class_hex_style.windows_height = 35;
+                static_class_hex_style.first_windows_windows_ctrl_id = -1;
+                init_the_array_of_windows(&static_class_hex_logo_window_handle, static_class_hex_style);
+                subclassed_array_of_windows_to_the_proc(&static_class_hex_logo_window_handle , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
+                windows_info hexs_edits_class_style {_T("Edit") , WS_CHILD | WS_VISIBLE | WS_BORDER | ES_LEFT | ES_UPPERCASE , 0 , 0 , 70 , 530 , 110 , 35 , &main_window_handle , 3 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                init_the_array_of_windows(&edit_class_hexs_window_handle, hexs_edits_class_style);
+                HFONT hexs_edit_font_style { CreateFont( 27 , 10 , 0 , 0 , 1200 , FALSE , FALSE , FALSE , DEFAULT_CHARSET , OUT_DEFAULT_PRECIS , CLIP_DEFAULT_PRECIS , CLEARTYPE_QUALITY , DEFAULT_PITCH , _T("Arial")) };
+                SendMessage(edit_class_hexs_window_handle[0] , WM_SETFONT , (WPARAM)hexs_edit_font_style , TRUE);
+                subclassed_array_of_windows_to_the_proc(&edit_class_hexs_window_handle , _T("hex_prop") , (LONG_PTR)hex_edits_proc);
+                
+                //}
+                
                 break;
             }
-
+            
             
             // # Change the thums rects background color {
                 
@@ -165,10 +226,6 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                     }
                 }
 
-                switch (LOWORD(word_parameter)) {
-                
-                }
-                
                 break;
             }
             
@@ -178,12 +235,12 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
             
             case WM_HSCROLL : {
                 HWND scrolled_trackbar_handle { (HWND)long_parameter };
-                auto current_trackbar_pos { SendMessage(scrolled_trackbar_handle , TBM_GETPOS , NULL , NULL) };
+                auto current_trackbar_pos { SendMessage(scrolled_trackbar_handle , TBM_GETPOS , 0 , 0) };
                 std::wstring current_trackbar_pos_in_wide_string { std::to_wstring(current_trackbar_pos) };
                 SetWindowText(array_of_trackbars_edits_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , current_trackbar_pos_in_wide_string.c_str());
                 SendMessage(scrolled_trackbar_handle , TBM_SETSEL , TRUE , MAKELPARAM(0 , current_trackbar_pos));
               //  InvalidateRect(array_of_trackbar_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , NULL , FALSE);
-                SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                SendMessage(main_window_handle , WM_USER , 0 , 0);
                 break;
             }
 
@@ -263,26 +320,29 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 // # Change trackbars thum position based on its edits content {
 
                 if (HIWORD(word_parameter) == EN_CHANGE) {
-                    auto windows_lenght { GetWindowTextLength(array_of_trackbars_edits_windows[LOWORD(word_parameter)]) + 1 };
-                    WCHAR* edits_text_content { new WCHAR[windows_lenght] };
-                    GetWindowText(array_of_trackbars_edits_windows[LOWORD(word_parameter)] , edits_text_content , windows_lenght);
-                    auto new_value_in_wide_string_ptr { get_wide_string_from_wchars(edits_text_content) };
-                    int new_trackbars_thum_position { ((!new_value_in_wide_string_ptr->empty()) ? std::stoi(*new_value_in_wide_string_ptr ) : 0) };
-                    
-                    if (new_trackbars_thum_position <= 255 && new_trackbars_thum_position >=0) {
-                        SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETPOS , TRUE , new_trackbars_thum_position);
-                        SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETSEL , TRUE , MAKELPARAM(0 , new_trackbars_thum_position));
-                        InvalidateRect(array_of_trackbar_windows[LOWORD(word_parameter)] , NULL , TRUE);
+
+                    if (LOWORD(word_parameter) < 3) {
+                        auto windows_lenght { GetWindowTextLength(array_of_trackbars_edits_windows[LOWORD(word_parameter)]) + 1 };
+                        WCHAR* edits_text_content { new WCHAR[windows_lenght] };
+                        GetWindowText(array_of_trackbars_edits_windows[LOWORD(word_parameter)] , edits_text_content , windows_lenght);
+                        auto new_value_in_wide_string_ptr { get_wide_string_from_wchars(edits_text_content) };
+                        int new_trackbars_thum_position { ((!new_value_in_wide_string_ptr->empty()) ? std::stoi(*new_value_in_wide_string_ptr ) : 0) };
+                        
+                        if (new_trackbars_thum_position <= 255 && new_trackbars_thum_position >=0) {
+                            SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETPOS , TRUE , new_trackbars_thum_position);
+                            SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETSEL , TRUE , MAKELPARAM(0 , new_trackbars_thum_position));
+                            InvalidateRect(array_of_trackbar_windows[LOWORD(word_parameter)] , NULL , TRUE);
+                        }
+                        
+                        new_value_in_wide_string_ptr->clear();
+                        SendMessage(main_window_handle , WM_USER , 0 , 0);
+                        delete[]edits_text_content;
                     }
-                    
-                    new_value_in_wide_string_ptr->clear();
-                    SendMessage(main_window_handle , WM_USER , NULL , NULL);
-                    delete[]edits_text_content;
                 }
 
                 
                 if (HIWORD(word_parameter) == BN_CLICKED && LOWORD(word_parameter) <= 26 && LOWORD(word_parameter) >= 24) {
-                    SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , NULL , NULL);
+                    SendMessage(array_of_binary_static_class[0] , WM_USER + 1 , 0 , 0);
                     auto users_selected_bit_masks { GetWindowLong(main_window_handle , GWLP_USERDATA) };
 
                     switch (LOWORD(word_parameter)) {
@@ -309,7 +369,7 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                         }
                     }
                     
-                    SendMessage(main_window_handle , WM_USER , NULL , NULL);
+                    SendMessage(main_window_handle , WM_USER , 0 , 0);
                 }
                 
                 break;
