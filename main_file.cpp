@@ -9,13 +9,11 @@
 # include <array>
 # include <cstdint>
 # include <algorithm>
+# include <sstream>
 # include <windows.h>
 # include <windowsx.h>
 # include <commctrl.h>
 # include <tchar.h>
-
-
-# include <bitset>
 
 # pragma comment (lib , "comctl32.lib")
 
@@ -23,6 +21,7 @@
 # include "additinal_function.hpp"
 # include "static_binary_windows.hpp"
 
+// Define hexs edits proc for getting users value in run time and avoid the possiable invalid value {
 
 LRESULT CALLBACK hex_edits_proc(HWND window_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
     WNDPROC old_edits_hex_proc { (WNDPROC)GetProp(window_handle , _T("hex_prop")) };
@@ -30,6 +29,7 @@ LRESULT CALLBACK hex_edits_proc(HWND window_handle , UINT msg_type , WPARAM word
     switch(msg_type) {
 
         case WM_KEYUP : {
+            static std::uint32_t hex_value_from_hexs_edits {};
             int sels_start {};
             int sels_end {};
             HWND parent_window_handle { GetParent(window_handle) };
@@ -44,11 +44,17 @@ LRESULT CALLBACK hex_edits_proc(HWND window_handle , UINT msg_type , WPARAM word
             while(windows_text_in_wide_string_type->size() > 6) {
                 windows_text_in_wide_string_type->pop_back();
             }
-
+            
             SendMessage(window_handle , EM_GETSEL , (WPARAM)&sels_start , (LPARAM)&sels_end);
             SetWindowText(window_handle , windows_text_in_wide_string_type->c_str());
             SendMessage(window_handle , EM_SETSEL , sels_start , sels_end);
-      
+            
+            while (windows_text_in_wide_string_type->size() < 6) {
+                windows_text_in_wide_string_type->push_back(TEXT('0'));
+            }
+
+            hex_value_from_hexs_edits = std::stoul(*windows_text_in_wide_string_type , nullptr , 16);
+            SendMessage(parent_window_handle , WM_USER + 1 , NULL , (LPARAM)&hex_value_from_hexs_edits);
             windows_text_in_wide_string_type->clear();
             delete[]edits_content;
             break;
@@ -58,6 +64,8 @@ LRESULT CALLBACK hex_edits_proc(HWND window_handle , UINT msg_type , WPARAM word
 
     return CallWindowProc(old_edits_hex_proc , window_handle , msg_type , word_parameter , long_parameter);
 }
+
+// }
 
 // Defince the base window handle proc {
     
@@ -75,13 +83,21 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
     static std::array<HWND , 1> static_class_hex_titel_window_handle {};
     static std::array<HWND , 1> static_class_hex_logo_window_handle {};
     static std::array<HWND , 1> edit_class_hexs_window_handle {};
+    static std::uint32_t* hex_edits_value_ptr {};
+    static std::array<std::uint8_t , 3> array_of_rgb_values {0 , 0 , 0};
+    static bool is_hex_edit_change { false };
+
     
     switch (event_type) {
         
             case WM_CREATE : {
+                // # change the mains windows style { 
+
                 LONG_PTR main_windows_style { GetWindowLongPtr(main_window_handle , GWL_STYLE) };
                 main_windows_style |= WS_SYSMENU | WS_CAPTION;
                 SetWindowLongPtr(main_window_handle , GWL_STYLE , main_windows_style);
+
+                // }
 
                 for (int bit_masks { 0 }; bit_masks < 24; ++ bit_masks) {
                     single_bit_masks[bit_masks] = (0b0000'0000'0000'0000'0000'0001 << bit_masks); 
@@ -168,7 +184,7 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 
                 // # Define the hex title , hex logo and hexs edits handle {
 
-                windows_info static_class_hex_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER , 0 , 0 , 27 , 470 , 231 , 30 , &main_window_handle , 2 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
+                windows_info static_class_hex_style {_T("Static") , WS_CHILD | WS_VISIBLE | WS_BORDER , 0 , 0 , 27 , 470 , 155 , 30 , &main_window_handle , 2 , ((LPCREATESTRUCT)long_parameter)->hInstance , NULL};
                 init_the_array_of_windows(&static_class_hex_titel_window_handle, static_class_hex_style);
                 subclassed_array_of_windows_to_the_proc(&static_class_hex_titel_window_handle , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
                 static_class_hex_style.windows_top_y_position = 530;
@@ -236,11 +252,11 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
             case WM_HSCROLL : {
                 HWND scrolled_trackbar_handle { (HWND)long_parameter };
                 auto current_trackbar_pos { SendMessage(scrolled_trackbar_handle , TBM_GETPOS , 0 , 0) };
+                array_of_rgb_values[GetDlgCtrlID(scrolled_trackbar_handle)] = static_cast<std::uint8_t>(current_trackbar_pos);
                 std::wstring current_trackbar_pos_in_wide_string { std::to_wstring(current_trackbar_pos) };
                 SetWindowText(array_of_trackbars_edits_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , current_trackbar_pos_in_wide_string.c_str());
                 SendMessage(scrolled_trackbar_handle , TBM_SETSEL , TRUE , MAKELPARAM(0 , current_trackbar_pos));
-              //  InvalidateRect(array_of_trackbar_windows[GetDlgCtrlID(scrolled_trackbar_handle)] , NULL , FALSE);
-                SendMessage(main_window_handle , WM_USER , 0 , 0);
+                SendMessage(main_window_handle , WM_USER , (WPARAM)1 , 0);
                 break;
             }
 
@@ -275,6 +291,8 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
             
             // }
 
+
+            // # Change all edit class windows to apps color theme
             
             case WM_CTLCOLOREDIT : {
                 HWND edits_handle { (HWND)long_parameter };
@@ -301,7 +319,6 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 SetTextColor(edits_device_context_handle , constant_rgb_values::dodger_blue);    
                 return(LRESULT)edits_background_brush_handle;
             }
-            
 
             // }
             
@@ -309,11 +326,98 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 InvalidateRect(main_window_handle , NULL , TRUE);
                 break;
             }
-            
-            case WM_USER : {
-                std::cout << "WM_USER " << '\n'; 
+
+
+            // Change the the hex , trackbars thum , trackbars edit and the hex based on users interaction at the run time {
+
+
+            case WM_USER + 1 : {
+                hex_edits_value_ptr = (std::uint32_t*)long_parameter;
+                color_in_24_bit_value = *hex_edits_value_ptr; 
+                
+                for(int rgb_index { 0 }; rgb_index < array_of_rgb_values.size(); ++ rgb_index) {
+                    is_hex_edit_change = true;
+                    std::uint8_t new_rgb_value { static_cast<std::uint8_t>(((*hex_edits_value_ptr & (0b1111'1111'0000'0000'0000'0000 >> (8 * rgb_index) )) >> (16 - (8 * rgb_index)))) };
+                    std::wstring new_trackbar_edits_value_in_wide_string { std::to_wstring(new_rgb_value) };
+                    SetWindowText(array_of_trackbars_edits_windows[rgb_index] , new_trackbar_edits_value_in_wide_string.c_str());
+                }
+
+                for(int static_binary_index { 0 }; static_binary_index < 24; ++static_binary_index) {
+                    InvalidateRect(array_of_binary_static_class[static_binary_index] , NULL , FALSE);
+                }
+                
                 break;
             }
+            
+            case WM_USER : {
+                
+               std::wstring new_hex_value_in_wide_string {};
+
+                for(int rgb_index { 0 }; rgb_index < array_of_rgb_values.size(); ++ rgb_index) {
+                    
+                    if ((int)word_parameter != 1) {
+                       SendMessage(array_of_trackbar_windows[rgb_index] , TBM_SETPOS , TRUE , (LPARAM)array_of_rgb_values[rgb_index]);                         
+                       SendMessage(array_of_trackbar_windows[rgb_index] , TBM_SETSEL , TRUE , MAKELPARAM(0  , array_of_rgb_values[rgb_index]));
+                       std::wstring new_trackbars_edit_value { std::to_wstring( static_cast<int>(array_of_rgb_values[rgb_index])) };
+                       SetWindowText(array_of_trackbars_edits_windows[ rgb_index ] , new_trackbars_edit_value.c_str());
+                    }
+
+                    else if ((int)word_parameter != 2) {
+                       std::cout << static_cast<int>(array_of_rgb_values[2]) << '\n';
+                       color_in_24_bit_value = RGB(static_cast<int>(array_of_rgb_values[2] ) , static_cast<int>( array_of_rgb_values[1] ) , static_cast<int>( array_of_rgb_values[0]));
+                       static int new_red_value { 0 };
+                       static int new_green_value { 0 };
+                       static int new_blue_value { 0 };
+                        
+                       if (static_cast<int>(array_of_rgb_values[ 0 ]) != new_red_value) {
+                        
+                           for(int bit_index { 0 }; bit_index < 8; ++ bit_index) {
+                              InvalidateRect(array_of_binary_static_class[bit_index] , NULL , TRUE);
+                           }
+
+                           new_red_value = array_of_rgb_values[ 0 ];
+                       }
+                       
+                       else if (static_cast<int>(array_of_rgb_values[ 1 ]) != new_green_value) {
+                        
+                           for(int bit_index { 8 }; bit_index < 16; ++ bit_index) {
+                              InvalidateRect(array_of_binary_static_class[bit_index] , NULL , TRUE);
+                           }
+
+                           new_green_value = array_of_rgb_values[ 1 ];
+                       }
+                       
+                       else if (static_cast<int>(array_of_rgb_values[ 2 ]) != new_blue_value) {
+    
+                           for(int bit_index { 16 }; bit_index < 24; ++ bit_index) {
+                              InvalidateRect(array_of_binary_static_class[bit_index] , NULL , TRUE);
+                           }
+
+                           new_blue_value = array_of_rgb_values[ 2 ];
+                       }
+
+                    }
+
+
+                    std::wstringstream wide_string_stream;
+                    wide_string_stream << std::hex << array_of_rgb_values[rgb_index]; 
+                    std::wstring rgb_value_in_wide_string { wide_string_stream.str() };
+                    
+                    if (rgb_value_in_wide_string.size() == 1) {
+                        rgb_value_in_wide_string.insert(rgb_value_in_wide_string.begin() , TEXT('0'));
+                    }
+                    
+                    for(int char_index { 0 }; char_index < rgb_value_in_wide_string.size(); ++ char_index) {
+                        new_hex_value_in_wide_string.push_back(rgb_value_in_wide_string[char_index]);
+                    }
+
+                    SetWindowText(edit_class_hexs_window_handle[0] , new_hex_value_in_wide_string.c_str());
+                }
+
+                break;
+            }
+
+            // }
 
             case WM_COMMAND : {
                 
@@ -325,20 +429,32 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                         auto windows_lenght { GetWindowTextLength(array_of_trackbars_edits_windows[LOWORD(word_parameter)]) + 1 };
                         WCHAR* edits_text_content { new WCHAR[windows_lenght] };
                         GetWindowText(array_of_trackbars_edits_windows[LOWORD(word_parameter)] , edits_text_content , windows_lenght);
-                        auto new_value_in_wide_string_ptr { get_wide_string_from_wchars(edits_text_content) };
-                        int new_trackbars_thum_position { ((!new_value_in_wide_string_ptr->empty()) ? std::stoi(*new_value_in_wide_string_ptr ) : 0) };
+                        std::wstring new_value_in_wide_string {};
                         
-                        if (new_trackbars_thum_position <= 255 && new_trackbars_thum_position >=0) {
+                        for(int wchar_index { 0 }; edits_text_content[wchar_index] != 0; ++ wchar_index) {
+                           new_value_in_wide_string.push_back(edits_text_content[wchar_index]); 
+                        }
+
+                        int new_trackbars_thum_position { ((!new_value_in_wide_string.empty()) ? std::stoi(new_value_in_wide_string) : 0) };
+                        
+                        if (new_trackbars_thum_position <= 255 && new_trackbars_thum_position >= 0) {
                             SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETPOS , TRUE , new_trackbars_thum_position);
                             SendMessage(array_of_trackbar_windows[LOWORD(word_parameter)] , TBM_SETSEL , TRUE , MAKELPARAM(0 , new_trackbars_thum_position));
                             InvalidateRect(array_of_trackbar_windows[LOWORD(word_parameter)] , NULL , TRUE);
+                            
+                            if (!is_hex_edit_change) {
+                                array_of_rgb_values[LOWORD(word_parameter)] = static_cast<std::uint8_t>(new_trackbars_thum_position);
+                                SendMessage(main_window_handle , WM_USER , (WPARAM)1 , 0);
+                            }
+
+                            is_hex_edit_change = false;
                         }
                         
-                        new_value_in_wide_string_ptr->clear();
-                        SendMessage(main_window_handle , WM_USER , 0 , 0);
                         delete[]edits_text_content;
                     }
                 }
+
+                // }
 
                 
                 if (HIWORD(word_parameter) == BN_CLICKED && LOWORD(word_parameter) <= 26 && LOWORD(word_parameter) >= 24) {
@@ -368,8 +484,15 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                             InvalidateRect(array_of_binary_static_class[23 - single_bit_masks_index] , NULL , TRUE);
                         }
                     }
-                    
-                    SendMessage(main_window_handle , WM_USER , 0 , 0);
+
+                    for(int rgb_index { 0 }; rgb_index < array_of_rgb_values.size(); ++ rgb_index) {
+                        is_hex_edit_change = true;
+                        std::uint8_t new_rgb_value { static_cast<std::uint8_t>(((color_in_24_bit_value & (0b1111'1111'0000'0000'0000'0000 >> (8 * rgb_index) )) >> (16 - (8 * rgb_index)))) };
+                        std::wstring new_trackbar_edits_value_in_wide_string { std::to_wstring(new_rgb_value) };
+                        array_of_rgb_values[ rgb_index ] = new_rgb_value; 
+                    }
+
+                    SendMessage(main_window_handle , WM_USER , (WPARAM)2 , 0);
                 }
                 
                 break;
@@ -377,7 +500,6 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 
             //}
             
-            // }
 
             case WM_DESTROY : {
                 ExitProcess(0);

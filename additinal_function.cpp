@@ -6,6 +6,8 @@
 
 # include "constant_rgb_value.hpp"
 
+// # function to detect the cursors leaving in the specific rect value {
+
 void init_mouse_tracker(const HWND* const input_window_handle_ptr , TRACKMOUSEEVENT* const cursor_tracker_ptr) {
    ZeroMemory(cursor_tracker_ptr , sizeof(*cursor_tracker_ptr));
    cursor_tracker_ptr->cbSize = sizeof(TRACKMOUSEEVENT);
@@ -14,12 +16,19 @@ void init_mouse_tracker(const HWND* const input_window_handle_ptr , TRACKMOUSEEV
    cursor_tracker_ptr->hwndTrack = *input_window_handle_ptr;
 }
 
+// }
+
+// # funtion for subclassing a window handle to a custom proc {
 
 void subclassed_array_of_windows_to_proc_window(const HWND* const windows_handle_ptr , LPCWSTR prop_id  , LONG_PTR windows_proc) {
    WNDPROC old_windows_proc { (WNDPROC)SetWindowLongPtr(*windows_handle_ptr , GWLP_WNDPROC , windows_proc) };
    SetProp(*windows_handle_ptr , prop_id , (HANDLE)windows_proc);
 }
 
+
+// }
+
+// # Change all the static class windows to the apps color theme {
 
 void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , int fonts_height , int edge_style , 
     const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr) {
@@ -46,6 +55,8 @@ void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORR
    EndPaint(*static_handle_ptr , &paint_info);
 }
 
+// }
+
 
 std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id) {
     static std::wstring outputs_text {};
@@ -71,7 +82,7 @@ COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls
 
     std::unordered_map<int , COLORREF> ctrl_to_rgb_map {
         { 0 , constant_rgb_values::black_40 } , { 1 ,  constant_rgb_values::black_40 } , { 2 ,  constant_rgb_values::black_40 } , 
-        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue } , { -1 , constant_rgb_values::black_40 }
+        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue } , { -1 , constant_rgb_values::black_40 } , {-2 , RGB(0 , 0 , 0)}
     };
 
     auto rgb_iterator { ctrl_to_rgb_map.find(input_ctrls_id) };
@@ -84,6 +95,7 @@ COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls
     return nullptr;
 }
 
+// # function for getting the wide string type from array of chars { 
 
 std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []) {
     static std::wstring output_wide_string {};
@@ -94,6 +106,8 @@ std::wstring* get_wide_string_from_wchars (WCHAR wide_chars []) {
 
     return &output_wide_string;
 }
+
+// }
 
 
 
@@ -115,7 +129,7 @@ bool is_hex_digit(wchar_t input_wide_char) {
         case TEXT('B') :
         case TEXT('C') :
         case TEXT('D') :
-        case TEXT('#') :
+        case TEXT('E') :
         case TEXT('F') :
           return true;
 

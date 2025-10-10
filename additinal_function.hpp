@@ -28,6 +28,9 @@ struct windows_info {
     LPVOID additinal_data;
 };
 
+
+// # template function for creating the array of windows in the same class type in a desire dictance {  
+
 template<typename windows>
 void init_the_array_of_windows (windows input_of_the_windows , windows_info input_windows_info) {
     
@@ -40,6 +43,8 @@ void init_the_array_of_windows (windows input_of_the_windows , windows_info inpu
             (HMENU)(input_windows_info.first_windows_windows_ctrl_id + windows_index) , input_windows_info.windows_exe_handle , input_windows_info.additinal_data); 
     }
 }
+
+// }
 
 void paint_the_static_windows(const HWND* const static_handle_ptr , const COLORREF* const statics_background_color , int fonts_height , int edge_style , 
     const std::wstring* const windoes_text = nullptr , const COLORREF* const statics_text_color = nullptr);

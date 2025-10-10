@@ -1,5 +1,4 @@
 # include <array>
-
 # include <cstdint>
 # include <unordered_map>
 # include <Windows.h>
@@ -54,7 +53,7 @@ return CallWindowProc(old_static_proc , windows_handle , msg_type , word_paramet
 
 // }
 
-# include <bitset>
+
 // # Define 24 static class windows proc for the binary selection  {
 
 LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
@@ -105,13 +104,13 @@ LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg
             is_on_the_rect = true;
             TrackMouseEvent(&cursor_tracker);
             
-            if ((MK_RBUTTON & word_parameter) && (static_background_colors[GetDlgCtrlID(windows_handle)] != constant_rgb_values::black_40) ) {
+            if ((MK_RBUTTON & word_parameter) && (users_selected_bit_masks & single_mask[23 - GetDlgCtrlID(windows_handle)]) ) {
                 is_right_clicked_hold  = true;
                 users_selected_bit_masks &= ~single_mask[23 - GetDlgCtrlID(windows_handle)]; 
                 static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::black_40;
             }
             
-            else if ((MK_MBUTTON & word_parameter) && (static_background_colors[GetDlgCtrlID(windows_handle)] != constant_rgb_values::spring_green))  {
+            else if ((MK_MBUTTON & word_parameter) && !(users_selected_bit_masks & single_mask[23 - GetDlgCtrlID(windows_handle)]))  {
                 users_selected_bit_masks |= single_mask[23 - GetDlgCtrlID(windows_handle)]; 
                 static_background_colors[GetDlgCtrlID(windows_handle)] = constant_rgb_values::spring_green;
                 is_mouse_wheel_hold = true;
