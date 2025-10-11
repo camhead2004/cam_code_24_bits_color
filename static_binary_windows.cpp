@@ -8,6 +8,8 @@
 # include "additinal_function.hpp"
 
 
+// Define the bitwise buttons text based on its ctrls id {
+
 std::wstring* buttons_text_based_on_its_ctrl_color(int input_ctrls_id) {
     static std::wstring output_wide_string { TEXT("Error!") };
 
@@ -25,20 +27,34 @@ std::wstring* buttons_text_based_on_its_ctrl_color(int input_ctrls_id) {
     return &output_wide_string;
 }
 
+// }
+
 // Defince the RGB , Binary and Hex static class windows title proc for chaning the appearance {
 
 LRESULT CALLBACK const_static_class_windows_proc(HWND windows_handle , UINT msg_type , WPARAM word_parameter , LPARAM long_parameter) {
     WNDPROC old_static_proc { (WNDPROC)GetProp(windows_handle , _T("static_prop")) };
+    static COLORREF* static_24_bit_color_ptr { nullptr };
+    
     
     switch (msg_type) {
-        
+
+        case WM_USER : {
+            static_24_bit_color_ptr = (COLORREF*)word_parameter;
+            std::cout << *static_24_bit_color_ptr << '\n';
+            break;
+        }
+
         case WM_PAINT : {
+
             auto windows_text_ptr { output_windows_text_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) };
-            
-        paint_the_static_windows(&windows_handle , output_windows_backctround_color_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle)) , ((GetDlgCtrlID(windows_handle) <= 2)? 20 : 25 )  , EDGE_RAISED ,  windows_text_ptr 
-        , (( GetDlgCtrlID(windows_handle) > 2) ? &constant_rgb_values::black_40: &constant_rgb_values::dodger_blue) );
         
-        windows_text_ptr->clear();
+            paint_the_static_windows(&windows_handle , output_windows_backctround_color_based_on_the_ctrls_id(GetDlgCtrlID(windows_handle) , *static_24_bit_color_ptr) , ((GetDlgCtrlID(windows_handle) <= 2)? 20 : 25 )  , EDGE_RAISED ,  windows_text_ptr 
+            , (( GetDlgCtrlID(windows_handle) > 2) ? &constant_rgb_values::black_40: &constant_rgb_values::dodger_blue) );
+
+            if (windows_text_ptr) {
+                windows_text_ptr->clear();
+            }
+        
         break;
     }
     
@@ -81,8 +97,6 @@ LRESULT CALLBACK binary_static_class_windows_proc(HWND windows_handle , UINT msg
             for(int mask_index { 0 }; mask_index < 24; ++ mask_index) {
                 single_mask[mask_index] = (0b0000'0000'0000'0000'0000'0001 << mask_index);
             }
-            
-            std::cout << "static WM_USER " << '\n';
             
             break;
         }

@@ -77,12 +77,12 @@ std::wstring* output_windows_text_based_on_the_ctrls_id(int input_ctrls_id) {
 }
 
 
-COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls_id) {
+COLORREF* output_windows_backctround_color_based_on_the_ctrls_id(int input_ctrls_id , COLORREF static_24_color_brushs_handle) {
     static COLORREF outputs_rgb_values {};
 
     std::unordered_map<int , COLORREF> ctrl_to_rgb_map {
         { 0 , constant_rgb_values::black_40 } , { 1 ,  constant_rgb_values::black_40 } , { 2 ,  constant_rgb_values::black_40 } , 
-        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue } , { -1 , constant_rgb_values::black_40 } , {-2 , RGB(0 , 0 , 0)}
+        { 3 ,  constant_rgb_values::red } , { 4 ,  constant_rgb_values::green } , { 5 ,  constant_rgb_values::blue } , { -1 , constant_rgb_values::black_40 } , {-2 , static_24_color_brushs_handle}
     };
 
     auto rgb_iterator { ctrl_to_rgb_map.find(input_ctrls_id) };

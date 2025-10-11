@@ -86,7 +86,8 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
     static std::uint32_t* hex_edits_value_ptr {};
     static std::array<std::uint8_t , 3> array_of_rgb_values {0 , 0 , 0};
     static bool is_hex_edit_change { false };
-
+    static std::array<HWND , 1> static_24_bit_color_window_handle {};
+    static COLORREF static_24_bit_rgb_value { RGB(0 , 0 , 0) };
     
     switch (event_type) {
         
@@ -200,7 +201,20 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 subclassed_array_of_windows_to_the_proc(&edit_class_hexs_window_handle , _T("hex_prop") , (LONG_PTR)hex_edits_proc);
                 
                 //}
+
+                // # Define a static window to show users selected rgb value { 
                 
+                static_class_hex_style.windows_top_y_position = 470;
+                static_class_hex_style.windows_top_x_position = 240;
+                static_class_hex_style.windows_width = 512;
+                static_class_hex_style.windows_height = 97;
+                static_class_hex_style.first_windows_windows_ctrl_id = -2;
+                init_the_array_of_windows(&static_24_bit_color_window_handle , static_class_hex_style);
+                subclassed_array_of_windows_to_the_proc(&static_24_bit_color_window_handle  , _T("static_prop") , (LONG_PTR)const_static_class_windows_proc);
+                SendMessage(static_24_bit_color_window_handle[0] , WM_USER , (WPARAM)&static_24_bit_rgb_value , 0);
+
+                // }
+
                 break;
             }
             
@@ -338,6 +352,7 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 for(int rgb_index { 0 }; rgb_index < array_of_rgb_values.size(); ++ rgb_index) {
                     is_hex_edit_change = true;
                     std::uint8_t new_rgb_value { static_cast<std::uint8_t>(((*hex_edits_value_ptr & (0b1111'1111'0000'0000'0000'0000 >> (8 * rgb_index) )) >> (16 - (8 * rgb_index)))) };
+                    array_of_rgb_values[ rgb_index ] = new_rgb_value; 
                     std::wstring new_trackbar_edits_value_in_wide_string { std::to_wstring(new_rgb_value) };
                     SetWindowText(array_of_trackbars_edits_windows[rgb_index] , new_trackbar_edits_value_in_wide_string.c_str());
                 }
@@ -345,6 +360,9 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 for(int static_binary_index { 0 }; static_binary_index < 24; ++static_binary_index) {
                     InvalidateRect(array_of_binary_static_class[static_binary_index] , NULL , FALSE);
                 }
+
+                static_24_bit_rgb_value = RGB(array_of_rgb_values[ 0 ] , array_of_rgb_values[ 1 ] , array_of_rgb_values[ 2 ]);
+                InvalidateRect(static_24_bit_color_window_handle[ 0 ] , NULL , TRUE);
                 
                 break;
             }
@@ -363,7 +381,6 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                     }
 
                     else if ((int)word_parameter != 2) {
-                       std::cout << static_cast<int>(array_of_rgb_values[2]) << '\n';
                        color_in_24_bit_value = RGB(static_cast<int>(array_of_rgb_values[2] ) , static_cast<int>( array_of_rgb_values[1] ) , static_cast<int>( array_of_rgb_values[0]));
                        static int new_red_value { 0 };
                        static int new_green_value { 0 };
@@ -412,6 +429,9 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                     }
 
                     SetWindowText(edit_class_hexs_window_handle[0] , new_hex_value_in_wide_string.c_str());
+
+                    static_24_bit_rgb_value = RGB(array_of_rgb_values[ 0 ] , array_of_rgb_values[ 1 ] , array_of_rgb_values[ 2 ]);
+                    InvalidateRect(static_24_bit_color_window_handle[ 0 ] , NULL , TRUE);
                 }
 
                 break;
@@ -452,9 +472,10 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                         
                         delete[]edits_text_content;
                     }
+
+                    // }
                 }
 
-                // }
 
                 
                 if (HIWORD(word_parameter) == BN_CLICKED && LOWORD(word_parameter) <= 26 && LOWORD(word_parameter) >= 24) {
@@ -498,9 +519,6 @@ LRESULT CALLBACK main_window_proc(HWND main_window_handle , UINT event_type , WP
                 break;
             }
                 
-            //}
-            
-
             case WM_DESTROY : {
                 ExitProcess(0);
                 break;
