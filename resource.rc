@@ -1,0 +1,3 @@
+# include "resource.hpp"
+
+IDI_MYICON ICON "cam_code_24_bit_color_logo.ico"

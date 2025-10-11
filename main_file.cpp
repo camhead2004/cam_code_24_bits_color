@@ -20,6 +20,7 @@
 # include "constant_rgb_value.hpp"
 # include "additinal_function.hpp"
 # include "static_binary_windows.hpp"
+# include "resource.hpp"
 
 // Define hexs edits proc for getting users value in run time and avoid the possiable invalid value {
 
@@ -541,6 +542,7 @@ void define_class_and_the_show_the_main_window () {
    WNDCLASS window_class_setting {};
    window_class_setting.lpfnWndProc = main_window_proc;
    window_class_setting.hInstance = GetModuleHandle(NULL);
+   window_class_setting.hIcon = LoadIcon(window_class_setting.hInstance , MAKEINTRESOURCE(IDI_MYICON) );
    window_class_setting.lpszClassName = TEXT("Main");
    window_class_setting.hbrBackground = CreateSolidBrush(constant_rgb_values::black_40);
    window_class_setting.hCursor = LoadCursor(NULL , IDC_ARROW);
@@ -556,7 +558,6 @@ void define_class_and_the_show_the_main_window () {
             DispatchMessage(&windows_massage);
       }
    }
-
 
 }
 
