@@ -1,0 +1,26 @@
+[
+{
+  "directory": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -DUNICODE -D_UNICODE  -g -std=gnu++20 -o CMakeFiles\\cam_code_24_bit_color.dir\\main_file.cpp.obj -c C:\\Users\\neakbricke\\Desktop\\cam_code_24_bit_color\\main_file.cpp",
+  "file": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/main_file.cpp",
+  "output": "CMakeFiles/cam_code_24_bit_color.dir/main_file.cpp.obj"
+},
+{
+  "directory": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -DUNICODE -D_UNICODE  -g -std=gnu++20 -o CMakeFiles\\cam_code_24_bit_color.dir\\constant_rgb_value.cpp.obj -c C:\\Users\\neakbricke\\Desktop\\cam_code_24_bit_color\\constant_rgb_value.cpp",
+  "file": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/constant_rgb_value.cpp",
+  "output": "CMakeFiles/cam_code_24_bit_color.dir/constant_rgb_value.cpp.obj"
+},
+{
+  "directory": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -DUNICODE -D_UNICODE  -g -std=gnu++20 -o CMakeFiles\\cam_code_24_bit_color.dir\\additinal_function.cpp.obj -c C:\\Users\\neakbricke\\Desktop\\cam_code_24_bit_color\\additinal_function.cpp",
+  "file": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/additinal_function.cpp",
+  "output": "CMakeFiles/cam_code_24_bit_color.dir/additinal_function.cpp.obj"
+},
+{
+  "directory": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -DUNICODE -D_UNICODE  -g -std=gnu++20 -o CMakeFiles\\cam_code_24_bit_color.dir\\static_binary_windows.cpp.obj -c C:\\Users\\neakbricke\\Desktop\\cam_code_24_bit_color\\static_binary_windows.cpp",
+  "file": "C:/Users/neakbricke/Desktop/cam_code_24_bit_color/static_binary_windows.cpp",
+  "output": "CMakeFiles/cam_code_24_bit_color.dir/static_binary_windows.cpp.obj"
+}
+]

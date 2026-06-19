@@ -1,0 +1,10 @@
+^C:\USERS\NEAKBRICKE\DESKTOP\CAM_CODE_24_BIT_COLOR\BUILD\CMAKEFILES\3713DD79A818FC11D45D66D09B080726\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/neakbricke/Desktop/cam_code_24_bit_color -BC:/Users/neakbricke/Desktop/cam_code_24_bit_color/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build/cam_code_24_bit_color.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

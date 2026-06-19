@@ -1,0 +1,14 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/resource.hpp
+
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/resource.rc
+resource.hpp
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/resource.hpp
+

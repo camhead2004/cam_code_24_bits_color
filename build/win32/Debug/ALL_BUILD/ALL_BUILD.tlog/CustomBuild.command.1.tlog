@@ -1,0 +1,10 @@
+^C:\USERS\NEAKBRICKE\DESKTOP\CAM_CODE_24_BIT_COLOR\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/neakbricke/Desktop/cam_code_24_bit_color -BC:/Users/neakbricke/Desktop/cam_code_24_bit_color/build --check-stamp-file C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

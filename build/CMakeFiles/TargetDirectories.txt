@@ -1,0 +1,3 @@
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build/CMakeFiles/cam_code_24_bit_color.dir
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build/CMakeFiles/edit_cache.dir
+C:/Users/neakbricke/Desktop/cam_code_24_bit_color/build/CMakeFiles/rebuild_cache.dir
